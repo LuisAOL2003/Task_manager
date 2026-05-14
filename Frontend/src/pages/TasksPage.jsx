@@ -1,6 +1,6 @@
 import { useState, useCallback } from "react";
-import { useTasks } from "../hooks/useTasks";
-import { useUsers } from "../hooks/useUsers";
+import { useTasks } from "../hooks/useTasks.tsx";
+import { useUsers } from "../hooks/useUsers.tsx";
 import { useAuth } from "../context/AuthContext";
 import TaskForm from "../components/TaskForm";
 import TaskList from "../components/TaskList";

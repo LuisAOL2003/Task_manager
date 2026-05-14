@@ -1,4 +1,4 @@
-import axios from "axios";
+import axios, { AxiosError } from "axios";
 
 const client = axios.create({
   baseURL: "/api",
@@ -9,32 +9,41 @@ const client = axios.create({
 // Interceptor: agrega el token JWT a cada solicitud automáticamente
 client.interceptors.request.use((config) => {
   const token = localStorage.getItem("token");
+
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
+
   return config;
 });
 
 // Interceptor: maneja errores de autenticación globalmente
 client.interceptors.response.use(
   (response) => response,
-  (error) => {
-    if (error?.response?.status === 401) {
-      // Token expirado o inválido: limpiar sesión y recargar
+  (error: AxiosError) => {
+    if (error.response?.status === 401) {
+      // Token expirado o inválido
       localStorage.removeItem("token");
       localStorage.removeItem("usuario");
+
       window.location.href = "/";
     }
+
     return Promise.reject(error);
   }
 );
 
 /**
- * Normaliza cualquier error de Axios en un mensaje de texto simple.
+ * Normaliza cualquier error de Axios en un mensaje simple.
  */
-export function extractErrorMessage(error) {
-  if (error?.response?.data?.error) return error.response.data.error;
-  if (error?.message) return error.message;
+export function extractErrorMessage(error: unknown): string {
+  if (axios.isAxiosError(error)) {
+    return (
+      (error.response?.data as { error?: string })?.error ||
+      error.message
+    );
+  }
+
   return "Ocurrió un error inesperado.";
 }
 
